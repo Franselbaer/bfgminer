@@ -34,10 +34,13 @@ jobs:
 
   armhf:
     name: Bauen (armhf, Raspberry Pi)
-    runs-on: ubuntu-24.04-arm
+    # Das Debian-armhf-Image startet auf dem ARM-Runner nicht (exec format error), daher QEMU. Läuft nur noch für das Pi-OS-Image.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with: { submodules: false }
+      - uses: docker/setup-qemu-action@v3
+        with: { platforms: arm }
       - name: Version bestimmen
         id: v
         run: echo "version=$(git describe --tags --always 2>/dev/null || echo dev)" >> "$GITHUB_OUTPUT"
