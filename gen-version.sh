@@ -1,6 +1,9 @@
 #!/bin/sh
 gitdesc=
-if [ -e .git ]; then
+if [ -n "$BFG_VERSION" ]; then
+	# Die Pipeline übergibt die Version aus dem Release-Tag (flache Checkouts haben kein git describe).
+	gitdesc="$BFG_VERSION"
+elif [ -e .git ]; then
 	# Some versions of git require `git diff` to scan and update dirty-or-not status
 	git diff >/dev/null 2>/dev/null
 	
