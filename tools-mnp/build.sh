@@ -17,9 +17,10 @@ git submodule update --init --recursive
 export BFG_VERSION="${VERSION#v}"
 ./autogen.sh
 CFLAGS="-O2 -fcommon -Wno-error -Wno-deprecated-declarations" \
-  ./configure --prefix=/opt/bfgminer --disable-opencl --without-sensors
-# Release-Pakete dürfen kein CPU-Mining enthalten: Raspberry Pi und ähnliche Geräte halten die Dauerlast nicht aus.
-if grep -q '^#define USE_CPUMINING' config.h; then echo "FEHLER: CPU-Mining ist einkompiliert"; exit 1; fi
+  ./configure --prefix=/opt/bfgminer --disable-opencl --without-sensors --enable-cpumining
+# CPU-Mining ist immer einkompiliert, damit Test und Release dieselbe Datei sind. BFGMiner nutzt es nur auf ausdrücklichen
+# Wunsch (-S cpu:auto); der MineNewPeon-Daemon reicht das nie weiter (Raspberry Pi und ähnliche Geräte halten die Dauerlast nicht aus).
+grep -q '^#define USE_CPUMINING' config.h || { echo "FEHLER: CPU-Mining nicht einkompiliert"; exit 1; }
 make -j"$(nproc)"
 rm -rf /tmp/mnp-stage && make install DESTDIR=/tmp/mnp-stage
 mkdir -p "$OUT"
