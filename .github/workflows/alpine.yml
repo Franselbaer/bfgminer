@@ -13,20 +13,18 @@ permissions:
 jobs:
   alpine:
     name: Alpine (${{ matrix.arch }})
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { arch: armv6, platform: linux/arm/v6 }
-          - { arch: armv7, platform: linux/arm/v7 }
-          - { arch: aarch64, platform: linux/arm64 }
+          - { arch: armv6, platform: linux/arm/v6, runner: ubuntu-24.04-arm }
+          - { arch: armv7, platform: linux/arm/v7, runner: ubuntu-24.04-arm }
+          - { arch: aarch64, platform: linux/arm64, runner: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@v4
         with: { submodules: false }
-      - uses: docker/setup-qemu-action@v3
-        with: { platforms: arm,arm64 }
       - name: Version bestimmen
         id: v
         run: echo "version=$(git describe --tags --always 2>/dev/null || echo dev)" >> "$GITHUB_OUTPUT"
