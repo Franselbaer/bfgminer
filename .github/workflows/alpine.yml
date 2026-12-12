@@ -1,0 +1,38 @@
+name: Alpine
+
+# Prototyp: BFGMiner auf Alpine (musl) für ARMv6 (Raspberry Pi 1, Zero) und ARMv7.
+on:
+  push:
+    branches: ["feature/alpine**"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  alpine:
+    name: Alpine (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: armv6, platform: linux/arm/v6 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: false }
+      - uses: docker/setup-qemu-action@v3
+        with: { platforms: arm }
+      - name: Version bestimmen
+        id: v
+        run: echo "version=$(git describe --tags --always 2>/dev/null || echo dev)" >> "$GITHUB_OUTPUT"
+      - name: Im Alpine-Container bauen
+        run: |
+          docker run --rm --platform ${{ matrix.platform }} -v "$PWD:/src" -w /src alpine:3.20 \
+            sh -c 'tools-mnp/build-alpine.sh "${{ steps.v.outputs.version }}" ${{ matrix.arch }} /src/dist'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bfgminer-alpine-${{ matrix.arch }}
+          path: dist/*.tar.gz
