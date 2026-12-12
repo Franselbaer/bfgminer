@@ -30,4 +30,6 @@ if [ "$ARCH" = armv6 ]; then
 fi
 mkdir -p "$OUT"
 tar -C /tmp/mnp-stage -czf "$OUT/bfgminer-${VERSION}-alpine-${ARCH}.tar.gz" opt/bfgminer
-LD_LIBRARY_PATH=/opt/bfgminer/lib /tmp/mnp-stage/opt/bfgminer/bin/bfgminer --version | head -1
+# Probelauf (ohne Pipe, damit ein Fehler das Skript abbricht)
+LD_LIBRARY_PATH=/tmp/mnp-stage/opt/bfgminer/lib /tmp/mnp-stage/opt/bfgminer/bin/bfgminer --version >/tmp/mnp-version.txt
+head -1 /tmp/mnp-version.txt
