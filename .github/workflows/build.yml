@@ -34,7 +34,7 @@ jobs:
 
   armhf:
     name: Bauen (armhf, Raspberry Pi)
-    # Das Debian-armhf-Image startet auf dem ARM-Runner nicht (exec format error), daher QEMU. Läuft nur noch für das Pi-OS-Image.
+    # Nicht jeder ARM-Runner kann 32-Bit-ARM (exec format error), daher QEMU auf x86. Läuft nur noch für das Pi-OS-Image.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
         run: echo "version=$(git describe --tags --always 2>/dev/null || echo dev)" >> "$GITHUB_OUTPUT"
       - name: Im armhf-Container bauen
         run: |
-          docker run --rm --platform linux/arm/v7 -v "$PWD:/src" -w /src public.ecr.aws/docker/library/debian:bookworm@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75 \
+          docker run --rm --platform linux/arm/v7 -v "$PWD:/src" -w /src ghcr.io/franselbaer/mirror/debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75 \
             sh -c 'apt-get update -qq && apt-get install -y -qq git ca-certificates >/dev/null && git config --global --add safe.directory /src && tools-mnp/build.sh "${{ steps.v.outputs.version }}" armhf /src/dist'
       - uses: actions/upload-artifact@v4
         with:
