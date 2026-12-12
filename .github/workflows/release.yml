@@ -11,8 +11,10 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/build.yml
+  alpine:
+    uses: ./.github/workflows/alpine.yml
   release:
-    needs: build
+    needs: [build, alpine]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
