@@ -10,6 +10,8 @@ apk add --no-cache build-base autoconf automake libtool pkgconf git ca-certifica
 git config --global url."https://github.com/".insteadOf git://github.com/
 git config --global --add safe.directory '*'
 git submodule update --init --recursive
+# Version aus dem Tag (ohne führendes v), damit "bfgminer --version" die Fork-Version zeigt
+export BFG_VERSION="${VERSION#v}"
 ./autogen.sh
 CFLAGS="-O2 -fcommon -Wno-error -Wno-deprecated-declarations" \
   ./configure --prefix=/opt/bfgminer --disable-opencl --without-sensors

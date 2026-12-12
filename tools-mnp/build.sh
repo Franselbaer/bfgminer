@@ -13,6 +13,8 @@ $SUDO apt-get install -y --no-install-recommends \
 # Die Untermodule nutzen git://-URLs, die GitHub nicht mehr bedient.
 git config --global url."https://github.com/".insteadOf git://github.com/
 git submodule update --init --recursive
+# Version aus dem Tag (ohne führendes v), damit "bfgminer --version" die Fork-Version zeigt
+export BFG_VERSION="${VERSION#v}"
 ./autogen.sh
 CFLAGS="-O2 -fcommon -Wno-error -Wno-deprecated-declarations" \
   ./configure --prefix=/opt/bfgminer --disable-opencl --without-sensors
