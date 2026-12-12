@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [mnp, dev, "feature/**", "bug/**"]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Bauen (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: false }
+      - name: Version bestimmen
+        id: v
+        run: echo "version=$(git describe --tags --always 2>/dev/null || echo dev)" >> "$GITHUB_OUTPUT"
+      - name: Bauen und Paket erzeugen
+        run: tools-mnp/build.sh "${{ steps.v.outputs.version }}" "${{ matrix.arch }}" "$PWD/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bfgminer-${{ matrix.arch }}
+          path: dist/*.tar.gz
+
+  armhf:
+    name: Bauen (armhf, Raspberry Pi)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: false }
+      - uses: docker/setup-qemu-action@v3
+        with: { platforms: arm }
+      - name: Version bestimmen
+        id: v
+        run: echo "version=$(git describe --tags --always 2>/dev/null || echo dev)" >> "$GITHUB_OUTPUT"
+      - name: Im armhf-Container bauen
+        run: |
+          docker run --rm --platform linux/arm/v7 -v "$PWD:/src" -w /src debian:bookworm \
+            sh -c 'git config --global --add safe.directory /src && tools-mnp/build.sh "${{ steps.v.outputs.version }}" armhf /src/dist'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bfgminer-armhf
+          path: dist/*.tar.gz
