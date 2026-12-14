@@ -8,8 +8,11 @@ apk add --no-cache build-base autoconf automake libtool pkgconf git ca-certifica
   curl-dev jansson-dev eudev-dev libusb-dev uthash-dev ncurses-dev libevent-dev libmicrohttpd-dev hidapi-dev
 # Die Untermodule nutzen git://-URLs, die GitHub nicht mehr bedient.
 git config --global url."https://github.com/".insteadOf git://github.com/
+# git.ozlabs.org (ccan) does not answer on git:// from the runners any more: take https there.
+git config --global url."https://git.ozlabs.org/".insteadOf git://git.ozlabs.org/
 git config --global --add safe.directory '*'
-git submodule update --init --recursive
+# A silent server must not hold the job for an hour: abort after 10 minutes.
+timeout 600 git submodule update --init --recursive
 # Version aus dem Tag (ohne führendes v), damit "bfgminer --version" die Fork-Version zeigt
 export BFG_VERSION="${VERSION#v}"
 ./autogen.sh
