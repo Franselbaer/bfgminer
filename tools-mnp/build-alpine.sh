@@ -8,8 +8,9 @@ apk add --no-cache build-base autoconf automake libtool pkgconf git ca-certifica
   curl-dev jansson-dev eudev-dev libusb-dev uthash-dev ncurses-dev libevent-dev libmicrohttpd-dev hidapi-dev
 # Die Untermodule nutzen git://-URLs, die GitHub nicht mehr bedient.
 git config --global url."https://github.com/".insteadOf git://github.com/
-# git.ozlabs.org (ccan) does not answer on git:// from the runners any more: take https there.
-git config --global url."https://git.ozlabs.org/".insteadOf git://git.ozlabs.org/
+# git.ozlabs.org (ccan) does not answer from the runners any more (neither git:// nor https). Take the GitHub
+# mirror of the ccan author; the submodule commit is pinned by its hash, so the content is the same.
+git config --global url."https://github.com/rustyrussell/ccan.git".insteadOf git://git.ozlabs.org/~ccan/ccan
 git config --global --add safe.directory '*'
 # A silent server must not hold the job for an hour: abort after 10 minutes.
 timeout 600 git submodule update --init --recursive
