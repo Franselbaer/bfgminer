@@ -12,7 +12,11 @@ $SUDO apt-get install -y --no-install-recommends \
   libncurses-dev libevent-dev libmicrohttpd-dev libhidapi-dev
 # Die Untermodule nutzen git://-URLs, die GitHub nicht mehr bedient.
 git config --global url."https://github.com/".insteadOf git://github.com/
-git submodule update --init --recursive
+# git.ozlabs.org (ccan) does not answer from the runners any more. Take the GitHub mirror of the ccan author;
+# the submodule commit is pinned by its hash, so the content is the same.
+git config --global url."https://github.com/rustyrussell/ccan.git".insteadOf git://git.ozlabs.org/~ccan/ccan
+# A silent server must not hold the job for an hour: abort after 10 minutes.
+timeout 600 git submodule update --init --recursive
 # Version aus dem Tag (ohne führendes v), damit "bfgminer --version" die Fork-Version zeigt
 export BFG_VERSION="${VERSION#v}"
 ./autogen.sh
