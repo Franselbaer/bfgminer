@@ -3109,9 +3109,12 @@ bool auth_stratum(struct pool *pool)
 	char s[RBUFSIZE], *sret = NULL;
 	json_error_t err;
 	bool ret = false;
+	// A numeric id: Stratum V1 servers that only accept integer request ids (for example the Stratum V2 translator
+	// proxy) do not understand a string id and treat the request as a notification.
+	const int auth_id = swork_id++;
 
-	sprintf(s, "{\"id\": \"auth\", \"method\": \"mining.authorize\", \"params\": [\"%s\", \"%s\"]}",
-	        pool->rpc_user, pool->rpc_pass);
+	sprintf(s, "{\"id\": %d, \"method\": \"mining.authorize\", \"params\": [\"%s\", \"%s\"]}",
+	        auth_id, pool->rpc_user, pool->rpc_pass);
 
 	if (!stratum_send(pool, s, strlen(s)))
 		goto out;
@@ -3128,6 +3131,8 @@ bool auth_stratum(struct pool *pool)
 			bool unknown = true;
 			val = JSON_LOADS(sret, &err);
 			json_t *j_id = json_object_get(val, "id");
+			if (json_is_integer(j_id) && json_integer_value(j_id) == auth_id)
+				break;
 			if (json_is_string(j_id))
 			{
 				if (!strcmp(json_string_value(j_id), "auth"))
