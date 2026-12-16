@@ -2465,6 +2465,14 @@ void test_uri_get_param()
 
 void stratum_probe_transparency(struct pool *pool)
 {
+	// Some servers cannot answer mining.get_transactions (it is a BFGMiner extension) and drop the connection, for
+	// example the Stratum V2 translator proxy: the pool URL parameter "transparency=0" switches the request off
+	if (!uri_get_param_bool(pool->rpc_url, "transparency", true))
+	{
+		pool->swork.transparency_probed = true;
+		return;
+	}
+	
 	// Request transaction data to discourage pools from doing anything shady
 	char s[1024];
 	int sLen;
